@@ -96,3 +96,7 @@ npx wrangler deploy --dry-run
 运行 `npm run build` 后发布 `dist/` 的内容。使用 GitHub Pages 从分支发布时，仍可选择分支 `main`、目录 `/ (root)`；源码中的网站路径保持不变。
 
 若使用独立域名，请在确认域名后再添加 canonical、站点地图和域名配置，避免发布错误的网址。
+
+## 童行守护下载页
+
+页脚进入 `/download.html`，固定地址 `/api/tongxing/latest.apk` 下载当前安装包。网站和安卓更新共用 `worker/tongxing.json`。仅发布经过签名验证的公开版。部署时从同仓库 GitHub Release 的 `tongxing-版本码` 标签读取同名 APK，先比对 SHA-256 和大小，再以 20 MiB 分段写入 dist。Worker 提供完整文件和单区间续传。旧版、缺失文件或摘要不符时不要发布。自动发布入口为安卓工程的 `发布网站版.bat`。本地预览请使用 `npm run dev`，纯静态服务不包含下载接口。

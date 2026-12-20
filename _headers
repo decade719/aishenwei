@@ -24,3 +24,5 @@
   Cache-Control: no-store
 /admin.js
   Cache-Control: no-store
+/download.html
+  Cache-Control: no-cache, must-revalidate

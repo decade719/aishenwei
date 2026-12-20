@@ -1,3 +1,4 @@
+import { download } from './tongxing.mjs';
 const JSON_HEADERS = {
   'content-type': 'application/json; charset=utf-8',
   'cache-control': 'no-store',
@@ -112,6 +113,7 @@ export class InquiryStore {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/tongxing/')) return download(request,env);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     if (!sameOrigin(request)) return json({ error: '请求来源无效。' }, 403);
     const store = env.INQUIRY_STORE.get(env.INQUIRY_STORE.idFromName('company-inquiries'));

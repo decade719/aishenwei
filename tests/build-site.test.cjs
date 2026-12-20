@@ -105,8 +105,7 @@ test('online enquiries use the protected worker API instead of browser-only stor
 
 test('inquiry store persists a serialized JSON document and migrates legacy arrays', async () => {
   const root = resolve(__dirname, '..');
-  const source = await readFile(join(root, 'worker', 'index.js'), 'utf8');
-  const worker = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+  const worker = await import(require('node:url').pathToFileURL(join(root, 'worker', 'index.js')).href);
   const values = new Map([['inquiries', [{ id: 'legacy', createdAt: '2026-10-27T00:00:00.000Z', name: '旧记录' }]]]);
   const storage = {
     get: key => values.get(key),

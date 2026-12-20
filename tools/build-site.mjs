@@ -1,3 +1,4 @@
+import { stageAndroid } from './stage-android.mjs';
 import { copyFile, lstat, mkdir, readdir, realpath, rm, stat } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,5 +57,6 @@ export async function buildSite(sourceRoot) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const result = await buildSite(fileURLToPath(new URL('../', import.meta.url)));
+  await stageAndroid(fileURLToPath(new URL('../', import.meta.url)));
   console.log(`Built dist: ${result.files} public files, ${(result.totalBytes / 1024 / 1024).toFixed(2)} MiB total; largest asset ${(result.largestBytes / 1024 / 1024).toFixed(2)} MiB.`);
 }
