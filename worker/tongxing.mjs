@@ -1,4 +1,5 @@
-import bridge from './upgrade-21.json' with {type: 'json'};
+import legacy from './upgrade-21.json' with {type: 'json'};
+import bridge from './upgrade-22.json' with {type:'json'};
 import release from './tongxing.json' with {type: 'json'};
 
 const piece=20*1024*1024;
@@ -6,7 +7,7 @@ export async function download(request,env) {
   const url=new URL(request.url), path=url.pathname;
   if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}});
   // Pre-0.16.1 clients only know the cloud upgrade record. Keep this APK available.
-  const selected=path==='/api/tongxing/tongxing-'+bridge.code+'.apk'?bridge:release;
+  const selected=[legacy,bridge].find(r=>path==='/api/tongxing/tongxing-'+r.code+'.apk')??release;
   const name='tongxing-'+selected.code+'.apk';
   if(path==='/api/tongxing/latest.json'){
     const body={...release,url:'https://aishenwei.com/api/tongxing/'+name};

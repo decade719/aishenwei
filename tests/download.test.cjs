@@ -38,3 +38,10 @@ test('old apps can still upgrade to the first version supporting website updates
  assert.equal(res.headers.get('content-length'),'56636550');
  assert.equal(res.headers.get('etag'),'"9005e3f44c2cec0974a1216312ed066d25692510cf445853e915811114fc52ac"');
 });
+
+test('legacy upgrade feed can install the first managed image analysis app',async()=>{
+ const res=await serve('tongxing-22.apk',{method:'HEAD'});
+ assert.equal(res.status,200);
+ assert.equal(res.headers.get('content-length'),'56652938');
+ assert.equal(res.headers.get('etag'),'"4ed540cc4a86cebc94dafa0a3ddd2a98b8b89f955ace8ae39dddc9860a1ae932"');
+});

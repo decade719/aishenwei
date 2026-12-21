@@ -101,4 +101,4 @@ npx wrangler deploy --dry-run
 
 页脚进入 `/download.html`，固定地址 `/api/tongxing/latest.apk` 下载当前安装包。网站和安卓更新共用 `worker/tongxing.json`。仅发布经过签名验证的公开版。部署时从同仓库 GitHub Release 的 `tongxing-版本码` 标签读取同名 APK，先比对 SHA-256 和大小，再以 20 MiB 分段写入 dist。Worker 提供完整文件和单区间续传。旧版、缺失文件或摘要不符时不要发布。自动发布入口为安卓工程的 `发布网站版.bat`。本地预览请使用 `npm run dev`，纯静态服务不包含下载接口。
 
-早于 v0.16.1 的客户端通过原云端记录先升级到 v0.16.1，再从官网获取新版。保留 worker/upgrade-21.json 和 tongxing-21 发布包不变。
+早于 v0.16.1 的客户端通过原云端记录直接升级到 v0.16.2，再从官网获取新版。保留 worker/upgrade-21.json、worker/upgrade-22.json 及其对应发布包。

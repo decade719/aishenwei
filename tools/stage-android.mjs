@@ -4,10 +4,12 @@ import { createHash } from 'node:crypto';
 
 export async function stageAndroid(root) {
   const meta=JSON.parse(await readFile(join(root,'worker/tongxing.json'),'utf8'));
-  const bridge=JSON.parse(await readFile(join(root,'worker/upgrade-21.json'),'utf8'));
+  const legacy=JSON.parse(await readFile(join(root,'worker/upgrade-21.json'),'utf8'));
+  const bridge=JSON.parse(await readFile(join(root,'worker/upgrade-22.json'),'utf8'));
   if(meta.code<bridge.code || (meta.code===bridge.code && meta.sha256!==bridge.sha256))
     throw Error('Do not replace the legacy upgrade APK');
   await stagePackage(root,meta);
+  await stagePackage(root,legacy);
   if(meta.code!==bridge.code)await stagePackage(root,bridge);
   const {version,bytes,sha256}=meta;
   const html=await readFile(join(root,'download.html'),'utf8');
