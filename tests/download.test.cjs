@@ -31,3 +31,10 @@ test('resuming an APK download across a chunk boundary',async()=>{
  assert.deepEqual([...new Uint8Array(await res.arrayBuffer())],[pos-1,pos,pos+1].map(n=>1+Math.floor(n/chunk)));
  assert.deepEqual(parts,Array.from(new Set([Math.floor((pos-1)/chunk),Math.floor((pos+1)/chunk)])));
 });
+
+test('old apps can still upgrade to the first version supporting website updates',async()=>{
+ const res=await serve('tongxing-21.apk',{method:'HEAD'});
+ assert.equal(res.status,200);
+ assert.equal(res.headers.get('content-length'),'56636550');
+ assert.equal(res.headers.get('etag'),'"9005e3f44c2cec0974a1216312ed066d25692510cf445853e915811114fc52ac"');
+});

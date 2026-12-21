@@ -1,16 +1,19 @@
+import bridge from './upgrade-21.json' with {type: 'json'};
 import release from './tongxing.json' with {type: 'json'};
 
 const piece=20*1024*1024;
 export async function download(request,env) {
   const url=new URL(request.url), path=url.pathname;
   if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}});
-  const name='tongxing-'+release.code+'.apk';
+  // Pre-0.16.1 clients only know the cloud upgrade record. Keep this APK available.
+  const selected=path==='/api/tongxing/tongxing-'+bridge.code+'.apk'?bridge:release;
+  const name='tongxing-'+selected.code+'.apk';
   if(path==='/api/tongxing/latest.json'){
     const body={...release,url:'https://aishenwei.com/api/tongxing/'+name};
     return new Response(request.method==='HEAD'?null:JSON.stringify(body),{headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
   }
   if(!['/api/tongxing/latest.apk','/api/tongxing/'+name].includes(path))return new Response(null,{status:404});
-  const size=release.bytes;
+  const size=selected.bytes;
   let start=0,end=size-1;
   const range=request.headers.get('Range');
   if (range){
@@ -23,7 +26,7 @@ export async function download(request,env) {
   }
   const headers={'Content-Type':'application/vnd.android.package-archive','Content-Length':String(end-start+1),
     'Content-Disposition':'attachment; filename="'+name+'"','Cache-Control':'no-store, no-transform',
-    'Accept-Ranges':'bytes','ETag':'"'+release.sha256+'"','X-Content-Type-Options':'nosniff'};
+    'Accept-Ranges':'bytes','ETag':'"'+selected.sha256+'"','X-Content-Type-Options':'nosniff'};
   if(range) headers['Content-Range']='bytes '+start+'-'+end+'/'+size;
   const init={headers,status:range?206:200};
   if(request.method==='HEAD')return new Response(null,init);
@@ -32,7 +35,7 @@ export async function download(request,env) {
   const stream=new ReadableStream({
     async pull(controller){
       const base=idx*piece;
-      const asset=new URL('/_android/'+release.sha256+'-'+idx+'.bin',url);
+      const asset=new URL('/_android/'+selected.sha256+'-'+idx+'.bin',url);
       const res=await env.ASSETS.fetch(new Request(asset));
       if(res.status!==200)throw Error('Missing part');
       const chunk=new Uint8Array(await res.arrayBuffer());
